@@ -22,16 +22,17 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        
         $request->validate([
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'is_available' => 'boolean',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:102400',
         ]);
         
-        $data = $request->all();
+                $data = $request->all();
         $data['is_available'] = $request->has('is_available');
         
         if ($request->hasFile('image')) {
@@ -51,16 +52,17 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
+        
         $request->validate([
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'is_available' => 'boolean',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:102400',
         ]);
 
-        $data = $request->all();
+                $data = $request->all();
         $data['is_available'] = $request->has('is_available');
 
         if ($request->hasFile('image')) {
@@ -76,9 +78,11 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Đã cập nhật món ăn.');
     }
 
-    public function destroy(Product $product)
+        public function destroy(Product $product)
     {
-        // Should check if it's in active orders, but for demo:
+        if ($product->orderItems()->exists()) {
+            return redirect()->route('products.index')->with('error', 'Không thể xóa món này vì đã có khách hàng đặt (có lịch sử đơn hàng). Vui lòng "Sửa" và tắt "Đang mở bán" thay vì xóa!');
+        }
         $product->delete();
         return redirect()->route('products.index')->with('success', 'Đã xóa món ăn.');
     }

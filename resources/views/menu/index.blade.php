@@ -24,7 +24,10 @@
     selectedToppings: [],
     itemNote: '',
     
-    openOptionModal(id, name, price, image) {
+    isDrink: true,
+    
+    openOptionModal(id, name, price, image, isDrink = true) {
+        this.isDrink = isDrink;
         this.currentProduct = { id, name, price: parseFloat(price), image };
         this.selectedSize = 'M';
         this.selectedToppings = [];
@@ -35,8 +38,10 @@
     getOptionPrice() {
         if (!this.currentProduct) return 0;
         let total = this.currentProduct.price;
-        if (this.selectedSize === 'L') total += 8000;
-        total += this.selectedToppings.length * 5000;
+        if (this.isDrink) {
+            if (this.selectedSize === 'L') total += 8000;
+            total += this.selectedToppings.length * 5000;
+        }
         return total;
     },
 
@@ -46,10 +51,12 @@
         const finalPrice = this.getOptionPrice();
         let noteParts = [];
         
-        if (this.selectedSize === 'L') noteParts.push('Size L');
-        else noteParts.push('Size M');
-        
-        if (this.selectedToppings.length > 0) noteParts.push('Topping: ' + this.selectedToppings.join(', '));
+        if (this.isDrink) {
+            if (this.selectedSize === 'L') noteParts.push('Size L');
+            else noteParts.push('Size M');
+            
+            if (this.selectedToppings.length > 0) noteParts.push('Topping: ' + this.selectedToppings.join(', '));
+        }
         if (this.itemNote.trim() !== '') noteParts.push('Ghi chú: ' + this.itemNote.trim());
         
         const note = noteParts.join(' | ');
@@ -92,7 +99,7 @@
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
             },
-            body: JSON.stringify({ items: this.cart })
+            body: JSON.stringify({ cart: this.cart })
         })
         .then(res => res.json())
         .then(data => {
@@ -144,6 +151,10 @@
             <div id="category-{{ $category->id }}" class="scroll-mt-24 pt-2">
                 <h2 class="text-xl font-bold mb-4 text-slate-800">{{ $category->name }}</h2>
                 <div class="grid grid-cols-1 gap-4">
+                    @php
+                        $catLower = mb_strtolower($category->name, 'UTF-8');
+                        $isDrink = !str_contains($catLower, 'ăn') && !str_contains($catLower, 'bánh');
+                    @endphp
                     @foreach($category->products as $product)
                         <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 flex gap-4 active:scale-[0.98] transition-transform">
                             @if($product->image)
@@ -161,7 +172,7 @@
                                 </div>
                                 <div class="flex justify-between items-center mt-3">
                                     <span class="font-bold text-orange-500 text-lg"><span x-text="formatCurrency({{ $product->price }})"></span></span>
-                                    <button @click="openOptionModal({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }}, '{{ $product->image ? asset('storage/' . $product->image) : '' }}')" class="bg-orange-100 text-orange-600 hover:bg-orange-200 px-4 py-1.5 rounded-full font-bold text-sm transition-colors">Chọn</button>
+                                    <button @click="openOptionModal({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }}, '{{ $product->image ? asset('storage/' . $product->image) : '' }}', {{ $isDrink ? 'true' : 'false' }})" class="bg-orange-100 text-orange-600 hover:bg-orange-200 px-4 py-1.5 rounded-full font-bold text-sm transition-colors">Chọn</button>
                                 </div>
                             </div>
                         </div>
@@ -212,7 +223,9 @@
             </div>
 
             <div class="space-y-6">
-                <!-- Size -->
+                <template x-if="isDrink">
+                    <div>
+                        <!-- Size -->
                 <div>
                     <h4 class="font-bold text-sm text-slate-700 mb-3 uppercase tracking-wider flex justify-between">Kích cỡ</h4>
                     <div class="grid grid-cols-2 gap-3">
@@ -248,6 +261,9 @@
                         </template>
                     </div>
                 </div>
+
+                </div>
+                </template>
 
                 <!-- Note -->
                 <div>

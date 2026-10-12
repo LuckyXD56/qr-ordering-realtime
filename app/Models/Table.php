@@ -12,4 +12,9 @@ class Table extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    public function generateQrToken()
+    {
+        $this->update(['qr_token' => \Illuminate\Support\Str::random(16)]);
+    }
 }
