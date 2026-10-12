@@ -41,8 +41,8 @@ class MenuController extends Controller
                 'status' => 'active',
                 'total_amount' => 0,
             ]);
-            $table->update(['status' => 'active']);
         }
+        $table->update(['status' => 'occupied']);
 
         $totalAmount = $order->total_amount;
         foreach ($cart as $item) {

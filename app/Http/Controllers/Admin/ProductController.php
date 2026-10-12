@@ -32,7 +32,7 @@ class ProductController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:102400',
         ]);
         
-                $data = $request->all();
+                $data = $request->except('image');
         $data['is_available'] = $request->has('is_available');
         
         if ($request->hasFile('image')) {
@@ -62,7 +62,7 @@ class ProductController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:102400',
         ]);
 
-                $data = $request->all();
+                $data = $request->except('image');
         $data['is_available'] = $request->has('is_available');
 
         if ($request->hasFile('image')) {

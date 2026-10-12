@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/laravel-echo@1.16.1/dist/echo.iife.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
     </style>
@@ -21,12 +22,14 @@
             <h1 class="text-2xl font-extrabold tracking-tight text-slate-800">CASHIER POS</h1>
         </div>
         <div class="flex items-center gap-6">
-            <a href="/admin/tables" class="text-sm font-semibold text-slate-500 hover:text-orange-500 transition-colors">Quản lý Bàn</a>
-            <a href="/admin/reports" class="text-sm font-semibold text-slate-500 hover:text-orange-500 transition-colors">Báo Cáo</a>
-            <div class="h-6 w-px bg-slate-300"></div>
+            @if(auth()->user() && auth()->user()->role === 'admin')
+                <a href="/admin/tables" class="text-sm font-semibold text-slate-500 hover:text-orange-500 transition-colors">Quản lý Bàn</a>
+                <a href="/admin/reports" class="text-sm font-semibold text-slate-500 hover:text-orange-500 transition-colors">Báo Cáo</a>
+                <div class="h-6 w-px bg-slate-300"></div>
+            @endif
             <div class="text-right">
-                <p class="text-sm font-bold text-slate-800">Thu Ngân</p>
-                <p class="text-xs text-slate-500">Ca sáng</p>
+                <p class="text-sm font-bold text-slate-800">{{ auth()->user() ? auth()->user()->name : 'Thu Ngân' }}</p>
+                <p class="text-xs text-slate-500">{{ auth()->user() && auth()->user()->role === 'admin' ? 'Quản trị viên' : 'Thu Ngân' }}</p>
             </div>
             <img src="https://ui-avatars.com/api/?name=Thu+Ngan&background=f97316&color=fff" class="w-10 h-10 rounded-full shadow-sm" alt="Avatar">
             <form action="{{ route('logout') }}" method="POST" class="ml-2">@csrf <button type="submit" class="text-sm text-red-500 hover:text-red-700 font-bold transition-colors bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>Thoát</button></form>
@@ -194,6 +197,34 @@
                 tables: tablesData,
                 selectedTable: null,
                 mergeModalOpen: false,
+                
+
+                init() {
+                    window.Echo = new Echo({
+                        broadcaster: 'reverb',
+                        key: '{{ env('REVERB_APP_KEY') }}',
+                        wsHost: window.location.hostname,
+                        wsPort: 8080,
+                        wssPort: 8080,
+                        forceTLS: false,
+                        enabledTransports: ['ws', 'wss'],
+                    });
+
+                    if (window.Echo) {
+                        window.Echo.channel('kitchen')
+                        .listen('OrderPlaced', (e) => {
+                            let table = this.tables.find(t => t.id === e.order.table_id);
+                            if (table) {
+                                table.activeOrder = e.order;
+                                table.activeOrderTotal = e.order.order_items.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0);
+                                table.status = 'occupied';
+                                if (this.selectedTable && this.selectedTable.id === table.id) {
+                                    this.selectedTable = table;
+                                }
+                            }
+                        });
+                    }
+                },
                 
                 selectTable(table) {
                     this.selectedTable = table;

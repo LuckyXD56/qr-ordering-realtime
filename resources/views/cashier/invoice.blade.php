@@ -52,7 +52,7 @@
         
         <!-- Header -->
         <div class="text-center mb-6">
-            <h1 class="text-xl font-bold mb-1">GOURMET EATS</h1>
+            <h1 class="text-xl font-bold mb-1">WRAITH COFFEE</h1>
             <p class="text-xs text-gray-600 mb-1">123 Đường Tôn Đức Thắng, Liên Chiểu, Đà Nẵng</p>
             <p class="text-xs text-gray-600">SĐT: 0123.456.789</p>
         </div>

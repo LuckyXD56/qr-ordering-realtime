@@ -1,0 +1,21 @@
+{
+  "name": "WRAITH COFFEE - Gọi Món Trực Tuyến",
+  "short_name": "WraithCoffee",
+  "description": "Hệ thống gọi món qua mã QR và cập nhật bếp thời gian thực",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f97316",
+  "icons": [
+    {
+      "src": "https://ui-avatars.com/api/?name=W+C&background=f97316&color=fff&size=192",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://ui-avatars.com/api/?name=W+C&background=f97316&color=fff&size=512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

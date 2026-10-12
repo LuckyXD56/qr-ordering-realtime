@@ -11,9 +11,17 @@
         "concurrently": "^10.0.3",
         "laravel-vite-plugin": "^3.1",
         "tailwindcss": "^4.0.0",
-        "vite": "^8.0.0"
+        "vite": "^8.0.0",
+        "typescript": "^5.7.0",
+        "@types/react": "^19.0.0",
+        "@types/node": "^22.0.0"
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "lucide-react": "^1.16.0",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0"
     }
 }

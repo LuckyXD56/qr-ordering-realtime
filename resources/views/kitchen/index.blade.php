@@ -167,7 +167,7 @@
                     window.Echo = new Echo({
                         broadcaster: 'reverb',
                         key: '{{ env('REVERB_APP_KEY') }}',
-                        wsHost: '{{ env('REVERB_HOST', '127.0.0.1') }}',
+                        wsHost: window.location.hostname,
                         wsPort: '{{ env('REVERB_PORT', 8080) }}',
                         wssPort: '{{ env('REVERB_PORT', 8080) }}',
                         forceTLS: false,

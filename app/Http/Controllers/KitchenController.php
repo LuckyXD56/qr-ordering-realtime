@@ -11,7 +11,7 @@ class KitchenController extends Controller
     {
         // Load active orders (e.g. pending/cooking)
         $orders = Order::with(['table', 'orderItems.product'])
-            ->whereIn('status', ['active', 'cooking'])
+            ->whereIn('status', ['active', 'cooking', 'ready'])
             ->orderBy('created_at', 'desc')
             ->get();
             
