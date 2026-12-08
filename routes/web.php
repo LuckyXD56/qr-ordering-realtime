@@ -1,46 +1,68 @@
 <?php
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\MenuController;
-use App\Http\Controllers\Admin\TableController;
-use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\ProductController;
-use App\Http\Controllers\AuthController;
 
-Route::get('/', function () { return redirect()->route('login'); });
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductOptionController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\TableController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CashierController;
+use App\Http\Controllers\KitchenController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\ShiftController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return redirect()->route('login');
+});
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/menu/{qr_token}', [MenuController::class, 'index'])->name('menu.index');
-Route::post('/menu/{qr_token}/checkout', [MenuController::class, 'checkout'])->name('menu.checkout');
+Route::post('/menu/{qr_token}/checkout', [MenuController::class, 'checkout'])->middleware('throttle:30,1')->name('menu.checkout');
 
 Route::middleware(['auth'])->group(function () {
-    
+
     // Kitchen Routes (Admin and Kitchen can access)
     Route::middleware(['role:kitchen'])->group(function () {
-        Route::get('/kitchen', [\App\Http\Controllers\KitchenController::class, 'index'])->name('kitchen.index');
-        Route::post('/kitchen/orders/{order}/status', [\App\Http\Controllers\KitchenController::class, 'updateStatus'])->name('kitchen.update-status');
+        Route::get('/kitchen', [KitchenController::class, 'index'])->name('kitchen.index');
+        Route::post('/kitchen/orders/{order}/status', [KitchenController::class, 'updateStatus'])->name('kitchen.update-status');
     });
 
     Route::prefix('admin')->group(function () {
-        
+
         // Cashier Routes (Admin and Cashier can access)
         Route::middleware(['role:cashier'])->group(function () {
-            Route::get('cashier', [\App\Http\Controllers\CashierController::class, 'index'])->name('cashier.index');
-            Route::post('cashier/{table}/checkout', [\App\Http\Controllers\CashierController::class, 'checkout'])->name('cashier.checkout');
-            Route::post('cashier/merge', [\App\Http\Controllers\CashierController::class, 'merge'])->name('cashier.merge');
-            Route::get('cashier/invoice/{invoice}', [\App\Http\Controllers\CashierController::class, 'showInvoice'])->name('cashier.invoice');
+            Route::get('cashier', [CashierController::class, 'index'])->name('cashier.index');
+            Route::post('cashier/{table}/checkout', [CashierController::class, 'checkout'])->name('cashier.checkout');
+            Route::post('cashier/merge', [CashierController::class, 'merge'])->name('cashier.merge');
+            Route::post('cashier/{table}/split-table', [CashierController::class, 'splitTable'])->name('cashier.split-table');
+            Route::post('cashier/{table}/split-bill', [CashierController::class, 'splitBill'])->name('cashier.split-bill');
+            Route::get('cashier/invoice/{invoice}', [CashierController::class, 'showInvoice'])->name('cashier.invoice');
+
+            Route::get('shifts', [ShiftController::class, 'index'])->name('shifts.index');
+            Route::post('shifts/open', [ShiftController::class, 'open'])->name('shifts.open');
+            Route::post('shifts/{shift}/close', [ShiftController::class, 'close'])->name('shifts.close');
         });
 
         // Admin-only Routes
         Route::middleware(['role:admin'])->group(function () {
-            Route::post('tables/{table}/generate-qr', [\App\Http\Controllers\Admin\TableController::class, 'generateQr'])->name('tables.generate-qr');
-            Route::resource('tables', \App\Http\Controllers\Admin\TableController::class);
-            
-            Route::get('reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
-            Route::resource('categories', \App\Http\Controllers\Admin\CategoryController::class);
-            Route::resource('products', \App\Http\Controllers\Admin\ProductController::class);
+            Route::post('tables/{table}/generate-qr', [TableController::class, 'generateQr'])->name('tables.generate-qr');
+            Route::resource('tables', TableController::class)->only(['index', 'store', 'update', 'destroy']);
+
+            Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+            Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+            Route::resource('products', ProductController::class)->except(['show']);
+            Route::resource('options', ProductOptionController::class)->only(['index', 'store', 'update', 'destroy']);
+
+            Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
+            Route::post('inventory', [InventoryController::class, 'store'])->name('inventory.store');
+            Route::put('inventory/{ingredient}', [InventoryController::class, 'update'])->name('inventory.update');
+            Route::delete('inventory/{ingredient}', [InventoryController::class, 'destroy'])->name('inventory.destroy');
+            Route::post('inventory/{ingredient}/adjust', [InventoryController::class, 'adjust'])->name('inventory.adjust');
         });
     });
 });

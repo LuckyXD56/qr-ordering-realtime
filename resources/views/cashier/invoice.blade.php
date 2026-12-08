@@ -34,7 +34,7 @@
     </style>
 </head>
 <body class="py-8 flex flex-col items-center">
-    
+
     <!-- Action buttons (Hidden when printing) -->
     <div class="no-print mb-8 flex gap-4">
         <a href="{{ route('cashier.index') }}" class="px-6 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold rounded-xl transition-colors flex items-center gap-2">
@@ -49,7 +49,7 @@
 
     <!-- Receipt -->
     <div class="receipt-container shadow-xl border border-slate-200">
-        
+
         <!-- Header -->
         <div class="text-center mb-6">
             <h1 class="text-xl font-bold mb-1">WRAITH COFFEE</h1>
@@ -60,14 +60,17 @@
         <div class="border-b border-dashed border-gray-400 pb-3 mb-3 text-xs">
             <div class="flex justify-between mb-1">
                 <span>Số HĐ: #{{ str_pad($invoice->id, 5, '0', STR_PAD_LEFT) }}</span>
-                <span>Bàn: <span class="font-bold">{{ $invoice->order->table->name }}</span></span>
+                <span>Bàn: <span class="font-bold">{{ $invoice->order->table->name ?? 'N/A' }}</span></span>
             </div>
             <div class="flex justify-between mb-1">
                 <span>Ngày: {{ $invoice->created_at->format('d/m/Y') }}</span>
                 <span>Giờ: {{ $invoice->created_at->format('H:i') }}</span>
             </div>
             <div class="flex justify-between">
-                <span>Thu ngân: Admin</span>
+                <span>Thu ngân: {{ $invoice->cashier->name ?? 'Admin' }}</span>
+                @if($invoice->shift_id)
+                    <span>Ca: #{{ $invoice->shift_id }}</span>
+                @endif
             </div>
         </div>
 
@@ -78,12 +81,22 @@
                 <div class="w-1/6 text-center">SL</div>
                 <div class="w-1/3 text-right">T.Tiền</div>
             </div>
-            
+
             @foreach($invoice->order->orderItems as $item)
-                <div class="flex mb-2">
-                    <div class="w-1/2 break-words pr-1">{{ $item->product->name }}</div>
-                    <div class="w-1/6 text-center">{{ $item->quantity }}</div>
-                    <div class="w-1/3 text-right">{{ number_format($item->price * $item->quantity, 0, ',', '.') }}đ</div>
+                <div class="mb-2">
+                    <div class="flex">
+                        <div class="w-1/2 break-words pr-1">{{ $item->product->name ?? 'Món' }}</div>
+                        <div class="w-1/6 text-center">{{ $item->quantity }}</div>
+                        <div class="w-1/3 text-right">{{ number_format($item->price * $item->quantity, 0, ',', '.') }}đ</div>
+                    </div>
+                    @if(!empty($item->options_json))
+                        <div class="text-[11px] text-gray-600 pl-1">
+                            {{ collect($item->options_json)->map(fn ($opt) => is_array($opt) ? ($opt['name'] ?? '') : $opt)->filter()->implode(', ') }}
+                        </div>
+                    @endif
+                    @if($item->note)
+                        <div class="text-[11px] text-gray-500 italic pl-1">Ghi chú: {{ $item->note }}</div>
+                    @endif
                 </div>
             @endforeach
         </div>
@@ -105,11 +118,15 @@
         </div>
 
         <div class="text-xs text-center border-t border-dashed border-gray-400 pt-4 mt-2">
-            <p class="mb-1">Hình thức thanh toán: 
-                @if($invoice->payment_method == 'cash') Tiền mặt 
-                @else Chuyển khoản @endif
+            <p class="mb-1">Hình thức thanh toán:
+                @switch($invoice->payment_method)
+                    @case('cash') Tiền mặt @break
+                    @case('transfer') Chuyển khoản @break
+                    @case('card') Thẻ @break
+                    @default {{ $invoice->payment_method }}
+                @endswitch
             </p>
-            <p class="font-bold text-sm mt-3">XIN CẢM ƠN QUÝ KHÁCH & HẸN GẶP LẠI!</p>
+            <p class="font-bold text-sm mt-3">XIN CẢM ƠN QUÝ KHÁCH &amp; HẸN GẶP LẠI!</p>
             <p class="mt-2 text-gray-500 text-[10px]">Powered by Student W04</p>
         </div>
 

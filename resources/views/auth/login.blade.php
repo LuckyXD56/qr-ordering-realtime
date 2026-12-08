@@ -29,18 +29,10 @@
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-1.5">Mật khẩu</label>
-                    <input type="password" name="password" required class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-orange-500" value="password">
+                    <input type="password" name="password" required class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-orange-500">
                 </div>
                 <button type="submit" class="w-full bg-orange-500 text-white font-bold py-3.5 rounded-xl hover:bg-orange-600 transition-all shadow-lg">Đăng nhập</button>
             </form>
-            <div class="mt-8 pt-6 border-t border-slate-100 text-center">
-                <p class="text-xs text-slate-400 font-medium mb-3">Tài khoản Demo (Pass: password)</p>
-                <div class="flex justify-center gap-2 text-xs font-semibold text-slate-500">
-                    <span class="px-3 py-1 bg-slate-100 rounded-full cursor-pointer hover:bg-slate-200" onclick="document.querySelector('input[name=email]').value='admin@gmail.com'">Admin</span>
-                    <span class="px-3 py-1 bg-slate-100 rounded-full cursor-pointer hover:bg-slate-200" onclick="document.querySelector('input[name=email]').value='cashier@gmail.com'">Thu Ngân</span>
-                    <span class="px-3 py-1 bg-slate-100 rounded-full cursor-pointer hover:bg-slate-200" onclick="document.querySelector('input[name=email]').value='kitchen@gmail.com'">Bếp</span>
-                </div>
-            </div>
         </div>
     </div>
 </body>

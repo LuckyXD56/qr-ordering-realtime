@@ -1,58 +1,113 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Wraith Coffee — Hệ thống Quản lý Quán Cà Phê – Nhà Hàng (W04)
+### Gọi món qua QR và Màn hình Bếp Thời gian thực (QR Ordering & Real-time KDS)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Hệ thống quản lý quán cà phê / nhà hàng chuẩn **W04**, cho phép thực khách quét mã QR tại bàn để xem thực đơn, tùy chỉnh Size/Topping và đặt món trực tiếp; đồng thời đồng bộ đơn hàng tức thời tới màn hình bếp (KDS) qua WebSocket (Laravel Reverb), hỗ trợ nghiệp vụ thu ngân POS, quản lý ca làm và trừ kho tự động theo định lượng (BOM).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Tính năng theo 3 mức độ ưu tiên
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Mức 1 — Cốt lõi bắt buộc (W04)
+- **QR bàn & chống gọi món giả:** Mỗi bàn sở hữu `qr_token` riêng (`/menu/{qr_token}`); kiểm tra tính hợp lệ của phiên/bàn, trạng thái món khả dụng và giới hạn tần suất (`throttle:30,1`) nhằm ngăn gửi đơn giả mạo.
+- **Thực đơn & Tùy chọn Size / Topping:** Phân loại danh mục, hiển thị hình ảnh, giá bán và các nhóm tùy chọn (`product_options`) cộng thêm đơn giá theo từng món.
+- **Gộp đơn theo phiên bàn:** Các lượt gọi món bổ sung của cùng một bàn đang phục vụ được gộp vào cùng phiên để thu ngân theo dõi và thanh toán tập trung.
+- **Màn hình bếp thời gian thực (KDS Realtime):** Kết nối WebSocket qua kênh bảo mật `PrivateChannel('kitchen')` (Laravel Reverb) phân quyền `admin`, `kitchen`, `cashier`; cập nhật tức thời các trạng thái xử lý đơn hàng (**Chờ xử lý** → **Đang pha chế/nấu** → **Hoàn tất / Đã phục vụ**).
+- **Thanh toán & In hóa đơn khổ 80mm:** Thu ngân chốt thanh toán tại `/admin/cashier` và in hóa đơn nhiệt khổ 80mm (`/admin/cashier/invoice/{invoice}`).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Mức 2 — Nghiệp vụ POS & Quản trị mở rộng
+- **Gộp bàn & Tách bàn:** Cho phép gộp nhiều bàn sang một bàn hoặc tách món sang bàn khác ngay tại màn hình thu ngân (`/admin/cashier/merge`, `/admin/cashier/{table}/split-table`).
+- **Tách hóa đơn (Split Bill):** Thanh toán tách phần theo món chọn trên cùng một bàn (`/admin/cashier/{table}/split-bill`).
+- **Quản lý Ca làm việc (Shifts):** Mở ca, ghi nhận doanh thu phát sinh gắn với `shift_id` trên hóa đơn và chốt ca (`/admin/shifts`).
+- **Báo cáo doanh thu:** Thống kê doanh thu theo ngày và khung giờ (`/admin/reports`).
 
-## Learning Laravel
+### Mức 3 — Điểm cộng mở rộng (Bonus)
+- **Định lượng nguyên liệu (BOM) & Tự động trừ kho:** Khai báo định mức nguyên liệu cho từng món (`product_ingredients`), tự động khấu trừ tồn kho (`ingredients`) và ghi lịch sử biến động kho (`stock_transactions`) khi khách đặt món; hỗ trợ nhập/điều chỉnh tồn kho tại `/admin/inventory`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 2. Công nghệ sử dụng (Tech Stack)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Thành phần | Công nghệ / Phiên bản | Vai trò |
+| :--- | :--- | :--- |
+| **Ngôn ngữ & Backend** | PHP `^8.3` (vận hành trên PHP 8.4), Laravel `^13.17` | MVC, REST/Web endpoints, RBAC (`admin`, `kitchen`, `cashier`) |
+| **Realtime WebSocket** | Laravel Reverb (`PrivateChannel('kitchen')`) | Phát sự kiện `OrderPlaced`, `OrderStatusUpdated` tức thời tới KDS |
+| **Frontend & UI** | Blade, Alpine.js, Tailwind CSS, Vite | Giao diện Menu QR, KDS, Thu ngân POS và trang Quản trị |
+| **PWA** | `manifest.json`, Service Worker (`public/sw.js`) | Hỗ trợ cài đặt ứng dụng web và trải nghiệm mượt trên thiết bị di động |
+| **Cơ sở dữ liệu (Runtime)** | MySQL 8.0 (`DB_CONNECTION=mysql`) | Lưu trữ dữ liệu giao dịch, hóa đơn, ca làm và tồn kho |
+| **Kiểm thử tự động** | PHPUnit `^12.5.12` + SQLite `:memory:` | Môi trường test cô lập trong bộ nhớ (`phpunit.xml`) |
+| **Container hóa** | Docker & Docker Compose (`php:8.4-fpm-alpine`, `mysql:8.0`) | Đóng gói và triển khai đồng nhất |
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 3. Hướng dẫn cài đặt & Chạy hệ thống
+
+### Cách 1: Cài đặt thủ công trên máy Local (PHP 8.3+/8.4 & MySQL 8.0)
+
+1. **Di chuyển vào thư mục dự án và cài đặt thư viện:**
+   ```bash
+   composer install
+   npm install
+   npm run build
+   ```
+
+2. **Cấu hình môi trường `.env`:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Mở `.env` để cập nhật thông số MySQL 8.0 (`DB_DATABASE=wraith_coffee`, `DB_USERNAME`, `DB_PASSWORD`) và thông số Reverb (`REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` — có thể sinh bằng `php artisan reverb:install` hoặc cấu hình tương ứng).
+
+3. **Khởi tạo bảng dữ liệu, dữ liệu mẫu & liên kết storage:**
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+
+4. **Khởi chạy máy chủ Web và WebSocket Reverb (mở 2 terminal riêng):**
+   ```bash
+   # Terminal 1: Ứng dụng Laravel
+   php artisan serve
+
+   # Terminal 2: Máy chủ WebSocket Reverb
+   php artisan reverb:start
+   ```
+
+5. **Truy cập hệ thống:**
+   - Đăng nhập quản trị / nhân viên: `http://127.0.0.1:8000/login`
+   - Menu gọi món bàn mẫu (`Bàn 1`): `http://127.0.0.1:8000/menu/table1_token_123`
+   - Tài khoản mẫu (từ `DatabaseSeeder`, mật khẩu mặc định `password`):
+     - Quản lý (`admin`): `admin@gmail.com`
+     - Đầu bếp (`kitchen`): `kitchen@gmail.com`
+     - Thu ngân (`cashier`): `cashier@gmail.com`
+
+---
+
+### Cách 2: Chạy bằng Docker Compose
+
+1. Tạo file `.env` từ `.env.example` và cấu hình `DB_HOST=mysql` (trùng tên service trong `docker-compose.yml`).
+2. Khởi chạy các container (`app` và `mysql:8.0`):
+   ```bash
+   docker compose up -d --build
+   ```
+3. Chạy migration & seeder trong container ứng dụng:
+   ```bash
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate --seed
+   docker compose exec app php artisan storage:link
+   ```
+
+---
+
+## 4. Kiểm thử tự động (Automated Testing)
+
+Bộ kiểm thử được cấu hình trong `phpunit.xml` sử dụng **SQLite `:memory:`** độc lập hoàn toàn với cơ sở dữ liệu MySQL runtime:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Kết quả xác minh: **19 tests, 248 assertions (PASS)** bao gồm các nhóm kiểm thử:
+- `SecurityAndRbacTest`: Phân quyền theo vai trò (`admin`, `kitchen`, `cashier`), bảo vệ kênh `PrivateChannel('kitchen')`, chống giả mạo token/đầu vào.
+- `MenuCheckoutAndStockTest`: Đặt món qua QR, tùy chọn Size/Topping, gộp đơn phiên và tự động trừ kho BOM.
+- `KitchenCashierShiftsTest`: Cập nhật trạng thái KDS, gộp/tách bàn, tách hóa đơn, thanh toán và quản lý ca làm.
+- `AdminAndReportsTest`: Quản lý danh mục, món, bàn, tùy chọn, nguyên liệu kho và báo cáo doanh thu.

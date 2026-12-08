@@ -6,7 +6,19 @@ use Illuminate\Database\Eloquent\Model;
 
 class OrderItem extends Model
 {
-    protected $fillable = ['order_id', 'product_id', 'quantity', 'price', 'status', 'note'];
+    protected $fillable = [
+        'order_id',
+        'product_id',
+        'quantity',
+        'price',
+        'status',
+        'note',
+        'options_json',
+    ];
+
+    protected $casts = [
+        'options_json' => 'array',
+    ];
 
     public function order()
     {
