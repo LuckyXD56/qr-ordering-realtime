@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập - Quản lý Nhà hàng</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/icon-192.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>body { font-family: 'Inter', sans-serif; }</style>
@@ -11,8 +13,8 @@
 <body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
     <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
         <div class="bg-slate-900 px-8 py-10 text-center relative overflow-hidden">
-            <div class="w-16 h-16 bg-orange-500 rounded-2xl mx-auto flex items-center justify-center mb-4 relative z-10 shadow-lg shadow-orange-500/30">
-                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path></svg>
+            <div class="w-16 h-16 bg-white rounded-2xl p-2 mx-auto flex items-center justify-center mb-4 relative z-10 shadow-lg">
+                <img src="{{ asset('images/logo.png') }}" alt="WRAITH COFFEE" class="w-12 h-12 object-contain">
             </div>
             <h1 class="text-2xl font-black text-white relative z-10">WRAITH COFFEE</h1>
             <p class="text-slate-400 font-medium mt-1 relative z-10">Hệ thống quản lý nội bộ</p>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Lý Ca Làm Việc</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -15,9 +16,7 @@
     <!-- Navbar -->
     <header class="bg-white shadow-sm border-b border-slate-200 px-8 py-4 flex justify-between items-center sticky top-0 z-50">
         <div class="flex items-center gap-4">
-            <div class="bg-orange-500 p-2 rounded-lg">
-                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
+            <div class="bg-white border border-slate-200 p-1.5 rounded-xl shadow-sm"><img src="{{ asset('images/logo.png') }}" alt="WRAITH COFFEE" class="w-8 h-8 object-contain"></div>
             <h1 class="text-2xl font-extrabold tracking-tight">QUẢN LÝ CA LÀM VIỆC</h1>
         </div>
         <nav class="flex items-center gap-5">

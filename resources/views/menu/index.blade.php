@@ -44,6 +44,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Menu - {{ $table->name }}</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/icon-192.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
@@ -280,12 +282,17 @@
     <!-- Header Banner -->
     <header class="bg-orange-500 text-white p-6 rounded-b-3xl shadow-md relative overflow-hidden">
         <div class="relative z-10 flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight">Gourmet Eats</h1>
-                <p class="text-orange-100 mt-1 flex items-center gap-1">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    {{ $table->name }}
-                </p>
+            <div class="flex items-center gap-3">
+                <div class="bg-white rounded-2xl p-1.5 shadow-md flex-shrink-0">
+                    <img src="{{ asset('images/logo.png') }}" alt="WRAITH COFFEE" class="w-9 h-9 object-contain">
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">WRAITH COFFEE</h1>
+                    <p class="text-orange-100 mt-1 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.243-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        {{ $table->name }}
+                    </p>
+                </div>
             </div>
         </div>
         <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>

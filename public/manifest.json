@@ -8,12 +8,12 @@
   "theme_color": "#f97316",
   "icons": [
     {
-      "src": "https://ui-avatars.com/api/?name=W+C&background=f97316&color=fff&size=192",
+      "src": "/images/icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "https://ui-avatars.com/api/?name=W+C&background=f97316&color=fff&size=512",
+      "src": "/images/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

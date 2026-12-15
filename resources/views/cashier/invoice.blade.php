@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hóa Đơn #{{ $invoice->id }}</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/icon-192.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
@@ -52,6 +54,7 @@
 
         <!-- Header -->
         <div class="text-center mb-6">
+            <img src="{{ asset('images/logo.png') }}" alt="WRAITH COFFEE" class="w-12 h-12 mx-auto mb-2 object-contain">
             <h1 class="text-xl font-bold mb-1">WRAITH COFFEE</h1>
             <p class="text-xs text-gray-600 mb-1">123 Đường Tôn Đức Thắng, Liên Chiểu, Đà Nẵng</p>
             <p class="text-xs text-gray-600">SĐT: 0123.456.789</p>

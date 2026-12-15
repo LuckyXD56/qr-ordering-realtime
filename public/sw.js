@@ -1,7 +1,9 @@
-const CACHE_NAME = 'wraith-coffee-v1';
+const CACHE_NAME = 'wraith-coffee-v2';
 const STATIC_ASSETS = [
   '/',
-  '/manifest.json'
+  '/manifest.json',
+  '/images/logo.png',
+  '/favicon.ico'
 ];
 
 self.addEventListener('install', (event) => {
