@@ -3,8 +3,6 @@
 
 Hệ thống quản lý quán cà phê / nhà hàng chuẩn **W04**, cho phép thực khách quét mã QR tại bàn để xem thực đơn, tùy chỉnh Size/Topping và đặt món trực tiếp; đồng thời đồng bộ đơn hàng tức thời tới màn hình bếp (KDS) qua WebSocket (Laravel Reverb), hỗ trợ nghiệp vụ thu ngân POS, quản lý ca làm và trừ kho tự động theo định lượng (BOM).
 
-Tài liệu phân tích, thiết kế, kiểm thử và kịch bản demo: [docs/project-report.md](docs/project-report.md).
-
 ---
 
 ## 1. Tính năng theo 3 mức độ ưu tiên
