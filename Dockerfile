@@ -1,35 +1,31 @@
-FROM php:8.4-fpm-alpine
+FROM node:26-alpine AS frontend
 
-# Install system dependencies & PHP extensions
-RUN apk add --no-cache \
-    nginx \
-    git \
-    curl \
-    libpng-dev \
-    libxml2-dev \
-    zip \
-    unzip \
-    oniguruma-dev \
-    supervisor \
-    linux-headers
-
-RUN docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd
-
-# Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# Set working directory
 WORKDIR /var/www
 
-# Copy application files
+COPY package.json ./
+RUN npm install
+
 COPY . .
+RUN npm run build
 
-# Install PHP dependencies
+FROM php:8.4-fpm-alpine
+
+RUN apk add --no-cache nginx supervisor libpng-dev libxml2-dev oniguruma-dev zip unzip \
+    && docker-php-ext-install pdo pdo_mysql mbstring exif pcntl bcmath gd
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www
+
+COPY . .
 RUN composer install --no-dev --optimize-autoloader --no-interaction
+COPY --from=frontend /var/www/public/build ./public/build
+COPY docker/nginx.conf /etc/nginx/http.d/default.conf
+COPY docker/supervisord.conf /etc/supervisord.conf
 
-# Set permissions
-RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
+RUN mkdir -p storage/app/public bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache public
 
 EXPOSE 80 8080
 
-CMD ["php-fpm"]
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]

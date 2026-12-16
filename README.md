@@ -3,6 +3,8 @@
 
 Hệ thống quản lý quán cà phê / nhà hàng chuẩn **W04**, cho phép thực khách quét mã QR tại bàn để xem thực đơn, tùy chỉnh Size/Topping và đặt món trực tiếp; đồng thời đồng bộ đơn hàng tức thời tới màn hình bếp (KDS) qua WebSocket (Laravel Reverb), hỗ trợ nghiệp vụ thu ngân POS, quản lý ca làm và trừ kho tự động theo định lượng (BOM).
 
+Tài liệu phân tích, thiết kế, kiểm thử và kịch bản demo: [docs/project-report.md](docs/project-report.md).
+
 ---
 
 ## 1. Tính năng theo 3 mức độ ưu tiên
@@ -66,10 +68,10 @@ Hệ thống quản lý quán cà phê / nhà hàng chuẩn **W04**, cho phép t
 4. **Khởi chạy máy chủ Web và WebSocket Reverb (mở 2 terminal riêng):**
    ```bash
    # Terminal 1: Ứng dụng Laravel
-   php artisan serve
+   php artisan serve --host=0.0.0.0 --port=8000
 
    # Terminal 2: Máy chủ WebSocket Reverb
-   php artisan reverb:start
+   php artisan reverb:start --host=0.0.0.0 --port=8080
    ```
 
 5. **Truy cập hệ thống:**
@@ -84,17 +86,28 @@ Hệ thống quản lý quán cà phê / nhà hàng chuẩn **W04**, cho phép t
 
 ### Cách 2: Chạy bằng Docker Compose
 
-1. Tạo file `.env` từ `.env.example` và cấu hình `DB_HOST=mysql` (trùng tên service trong `docker-compose.yml`).
-2. Khởi chạy các container (`app` và `mysql:8.0`):
+Yêu cầu Docker Desktop có hỗ trợ Docker Compose. Compose sẽ dựng assets, chạy Nginx/PHP-FPM, MySQL và Reverb; ứng dụng tự chạy migration khi container khởi động.
+
+1. Tạo `.env` mới (PowerShell):
+   ```powershell
+   Copy-Item .env.example .env
+   composer install
+   php artisan key:generate
+   php artisan reverb:install
+   ```
+   Điền `DB_PASSWORD` khác rỗng và kiểm tra `APP_URL`. Không đưa `.env` lên GitHub.
+2. Build và khởi động:
    ```bash
    docker compose up -d --build
    ```
-3. Chạy migration & seeder trong container ứng dụng:
+3. Chỉ khi khởi tạo database mới, nạp dữ liệu mẫu một lần:
    ```bash
-   docker compose exec app php artisan key:generate
-   docker compose exec app php artisan migrate --seed
-   docker compose exec app php artisan storage:link
+   docker compose exec app php artisan db:seed --force
    ```
+   Seeder tạo tài khoản và dữ liệu mẫu, không chạy lại trên database đã có dữ liệu.
+4. Mở `http://127.0.0.1:8000/login`. Để demo bằng điện thoại, dùng IP LAN của máy chạy Docker, kết nối cùng Wi-Fi và cho phép TCP `8000` (web) và `8080` (Reverb) trên mạng Private của Windows.
+
+Theo dõi log bằng `docker compose logs -f app reverb`; dừng các container bằng `docker compose down`. Dữ liệu MySQL và tệp tải lên được lưu trong Docker volumes.
 
 ---
 

@@ -1,38 +1,80 @@
-version: '3.8'
-
 services:
   app:
+    image: wraith-coffee:local
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: wraith_coffee_app
     restart: unless-stopped
     working_dir: /var/www
-    volumes:
-      - ./:/var/www
-    ports:
-      - "8000:8000"
-      - "8080:8080"
+    env_file: .env
     environment:
-      - APP_ENV=production
-      - APP_DEBUG=false
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-wraith_coffee}
+      DB_USERNAME: laravel
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      BROADCAST_CONNECTION: reverb
+      REVERB_HOST: reverb
+      REVERB_PORT: 8080
+      REVERB_SCHEME: http
+    ports:
+      - "${APP_PORT:-8000}:80"
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - >-
+        set -e;
+        php artisan migrate --force;
+        if [ ! -L public/storage ]; then php artisan storage:link; fi;
+        exec /usr/bin/supervisord -c /etc/supervisord.conf
+    volumes:
+      - app_storage:/var/www/storage
+
+  reverb:
+    image: wraith-coffee:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    working_dir: /var/www
+    env_file: .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      REVERB_HOST: reverb
+      REVERB_PORT: 8080
+      REVERB_SCHEME: http
+      REVERB_SERVER_HOST: 0.0.0.0
+      REVERB_SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
 
   mysql:
     image: mysql:8.0
-    container_name: wraith_coffee_db
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: wraith_coffee
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_PASSWORD: password
+      MYSQL_DATABASE: ${DB_DATABASE:-wraith_coffee}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       MYSQL_USER: laravel
-    ports:
-      - "3306:3306"
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
       - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
 volumes:
   dbdata:
+    driver: local
+  app_storage:
     driver: local
