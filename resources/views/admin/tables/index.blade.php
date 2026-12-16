@@ -176,8 +176,6 @@
 
     <script>
         function tablePage() {
-            const configuredAppUrl = @json(rtrim((string) config('app.url'), '/'));
-
             return {
                 qrModalOpen: false,
                 currentQrUrl: '',
@@ -187,10 +185,7 @@
                 editName: '',
                 openQrModal(tableName, qrToken) {
                     this.currentTableName = tableName;
-                    const baseUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && configuredAppUrl
-                        ? configuredAppUrl
-                        : window.location.origin;
-                    this.currentQrUrl = baseUrl + '/menu/' + encodeURIComponent(qrToken);
+                    this.currentQrUrl = window.location.origin + '/menu/' + encodeURIComponent(qrToken);
                     this.qrModalOpen = true;
                     setTimeout(() => {
                         const container = document.getElementById('qrcode-container');
